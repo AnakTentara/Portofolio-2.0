@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Haikal's! Control Center</title>
+  <link rel="icon" type="image/png" href="/dash/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dash/dash.css" />
+</head>
+<body>
+  <div class="ambient-glow glow-blue"></div>
+  <div class="ambient-glow glow-violet"></div>
+
+  <!-- Passcode Gate -->
+  <main id="login-view" class="gate-wrap">
+    <section class="card gate-card">
+      <div class="brand-head">
+        <img src="/dash/logo.png" alt="E-Haikal's!" class="brand-logo" />
+        <div>
+          <h1>E-Haikal's! Dash</h1>
+          <p class="muted">Remote Control &amp; APK Publisher</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="stack">
+        <label class="field-label" for="passcode-input">Masukkan Sandi Dashboard</label>
+        <input
+          id="passcode-input"
+          type="password"
+          inputmode="numeric"
+          autocomplete="current-password"
+          placeholder="••••••••••"
+          class="input"
+          required
+        />
+        <p id="login-error" class="error-text hidden"></p>
+        <button type="submit" class="btn btn-primary">Buka Dashboard</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Main Dashboard -->
+  <main id="dash-view" class="dash-wrap hidden">
+    <header class="topbar">
+      <div class="brand-head">
+        <img src="/dash/logo.png" alt="E-Haikal's!" class="brand-logo" />
+        <div>
+          <h1>E-Haikal's! Control Center</h1>
+          <p class="muted">be.haikaldev.my.id/dash • Pengaturan langsung tersinkron ke HP</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="refresh-btn" type="button" class="btn btn-ghost">Refresh</button>
+        <button id="logout-btn" type="button" class="btn btn-danger-ghost">Keluar</button>
+      </div>
+    </header>
+
+    <!-- APK Publisher Banner -->
+    <section class="card apk-banner">
+      <div class="apk-meta">
+        <span class="pill pill-emerald">ANDROID APK RELEASE</span>
+        <h2 id="apk-title">E-Haikal's! (id.haikaldev.electronichaikal)</h2>
+        <p id="apk-sub" class="muted">Memuat status build APK...</p>
+        <code id="apk-hash" class="mono-hash"></code>
+      </div>
+      <div class="apk-cta">
+        <a id="apk-download-btn" href="/api/dash/apk/download" class="btn btn-primary btn-lg">
+          Download .APK
+        </a>
+      </div>
+    </section>
+
+    <!-- AI-Haikaru Gateway Tab -->
+    <section class="card gateway-card" id="haikaru-gateway-card">
+      <div class="card-head">
+        <div>
+          <h2>AI-Haikaru Gateway</h2>
+          <p class="muted small">Backend tetap di h.haikaldev.my.id • Dashboard dikendalikan dari sini</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="haikaru-status-pill" class="pill">Mengecek...</span>
+          <button id="haikaru-refresh-btn" type="button" class="btn btn-ghost btn-sm">Cek Gateway</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-tile"><span class="muted small">Status</span><strong id="haikaru-status-text">-</strong></div>
+        <div class="stat-tile"><span class="muted small">Pairing</span><strong id="haikaru-pairing-text">Tersembunyi saat connected</strong></div>
+        <div class="stat-tile"><span class="muted small">Endpoint</span><strong id="haikaru-endpoint-text">h.haikaldev.my.id</strong></div>
+      </div>
+      <div id="haikaru-pairing-box" class="pairing-box hidden">
+        <p class="field-label">Gateway belum terhubung</p>
+        <div class="row-inline">
+          <input id="haikaru-phone-input" type="text" class="input" placeholder="628xxxxxxxxxx" />
+          <button id="haikaru-pair-btn" type="button" class="btn btn-primary">Minta Pairing Code</button>
+        </div>
+        <code id="haikaru-pairing-code" class="code-box">-</code>
+      </div>
+    </section>
+
+    <div class="grid">
+      <!-- Weather & App Theme -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Cuaca &amp; Tampilan App</h2>
+          <span class="pill">Open-Meteo</span>
+        </div>
+        <form id="weather-form" class="stack">
+          <label class="field-label" for="weather-city">Kota Cuaca Default</label>
+          <input id="weather-city" type="text" class="input" placeholder="Muara Enim" />
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="weather-lat">Latitude</label>
+              <input id="weather-lat" type="number" step="any" class="input" />
+            </div>
+            <div>
+              <label class="field-label" for="weather-lon">Longitude</label>
+              <input id="weather-lon" type="number" step="any" class="input" />
+            </div>
+          </div>
+          <label class="check-row">
+            <input id="auto-geocode" type="checkbox" checked />
+            <span>Otomatis cari koordinat dari nama kota saat disimpan</span>
+          </label>
+          <label class="check-row">
+            <input id="app-theme-dark" type="checkbox" />
+            <span>Gunakan Tema Dark Espresso sebagai default</span>
+          </label>
+          <button type="submit" class="btn btn-primary">Simpan Cuaca &amp; Tema</button>
+        </form>
+      </section>
+
+      <!-- Social Media Calibration -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Sosial Media &amp; Kalibrasi</h2>
+          <button id="social-lookup-btn" type="button" class="btn btn-ghost btn-sm">Cek Live</button>
+        </div>
+        <form id="social-form" class="stack">
+          <div class="social-row">
+            <span class="badge">TikTok</span>
+            <input id="tt-handle" type="text" class="input" placeholder="@shakaru25" />
+            <input id="tt-count" type="number" class="input num-input" placeholder="0" />
+          </div>
+          <div class="social-row">
+            <span class="badge">Instagram</span>
+            <input id="ig-handle" type="text" class="input" placeholder="@haikal_mabrur" />
+            <input id="ig-count" type="number" class="input num-input" placeholder="0" />
+          </div>
+          <div class="social-row">
+            <span class="badge">YouTube</span>
+            <input id="yt-handle" type="text" class="input" placeholder="@AnakTentaraIDN" />
+            <input id="yt-count" type="number" class="input num-input" placeholder="0" />
+          </div>
+          <button type="submit" class="btn btn-primary">Simpan Sosmed</button>
+        </form>
+      </section>
+
+      <!-- Spotify Web API -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Spotify Web API (PKCE)</h2>
+          <span class="pill pill-green">Leaderboard</span>
+        </div>
+        <form id="spotify-form" class="stack">
+          <p class="muted small">
+            Isi Client ID dari <strong>developer.spotify.com</strong>. Redirect URI di dashboard Spotify wajib diisi:
+          </p>
+          <code class="code-box">ehaikal://callback</code>
+          <label class="field-label" for="spotify-client-id">Spotify Client ID</label>
+          <input id="spotify-client-id" type="text" class="input" placeholder="Tempel Client ID Spotify kamu..." />
+          <button type="submit" class="btn btn-primary">Simpan Client ID Spotify</button>
+        </form>
+      </section>
+
+      <!-- Favorite Apps Shortcut Manager -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Shortcut Apps Favorit</h2>
+          <span class="pill">Launcher</span>
+        </div>
+        <div class="stack">
+          <div class="row-inline">
+            <input id="custom-pkg-input" type="text" class="input" placeholder="Package name, misal: com.whatsapp" />
+            <button id="add-pkg-btn" type="button" class="btn btn-ghost">Tambah</button>
+          </div>
+          <div id="fav-apps-list" class="chip-grid"></div>
+          <p class="field-label">Aplikasi Terdeteksi dari HP Android Kamu:</p>
+          <div id="device-apps-list" class="device-apps-scroll"></div>
+          <button id="save-apps-btn" type="button" class="btn btn-primary">Simpan Apps Favorit</button>
+        </div>
+      </section>
+
+      <!-- Website & Traffic Summary -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Monitor haikaldev.my.id</h2>
+          <span id="web-status-pill" class="pill pill-emerald">ONLINE</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-tile">
+            <span class="muted small">Latency</span>
+            <strong id="web-latency">- ms</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="muted small">Total Views</span>
+            <strong id="web-views">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Finance Quick Manager -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Tabungan &amp; Hutang (Cloud Sync)</h2>
+          <span class="pill">SQLite</span>
+        </div>
+        <div class="stack">
+          <form id="goal-form" class="row-inline">
+            <input id="goal-title" type="text" class="input" placeholder="Target tabungan..." required />
+            <input id="goal-target" type="number" class="input num-input" placeholder="Target Rp" required />
+            <button type="submit" class="btn btn-ghost">+ Goal</button>
+          </form>
+          <div id="goals-list" class="mini-list"></div>
+
+          <form id="debt-form" class="row-inline">
+            <input id="debt-person" type="text" class="input" placeholder="Nama orang..." required />
+            <select id="debt-dir" class="input select-sm">
+              <option value="owed_to_me">Orang Minjem</option>
+              <option value="i_owe">Self Minjem</option>
+            </select>
+            <input id="debt-amount" type="number" class="input num-input" placeholder="Rp" required />
+            <button type="submit" class="btn btn-ghost">+ Catat</button>
+          </form>
+          <div id="debts-list" class="mini-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Gemini Helium API-Rotator Pool (Rust Engine) -->
+    <section class="card" style="margin-top:21px;">
+      <div class="card-head">
+        <div>
+          <h2>Gemini Helium API-Rotator (Pool)</h2>
+          <p class="muted small">Limit keras per key: <strong>RPM 4</strong> • <strong>TPM 245.000</strong> • <strong>RPD 19</strong> (Reset 00:00 PT) • Vault AES-256-GCM</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="rust-status-pill" class="pill">Rust: Cek...</span>
+          <button id="ai-refresh-btn" type="button" class="btn btn-ghost btn-sm">Refresh Pool</button>
+        </div>
+      </div>
+
+      <div class="stat-grid ai-kpi-grid" style="margin-bottom:14px;">
+        <div class="stat-tile">
+          <span class="muted small">Keys Aktif / Total</span>
+          <strong id="ai-active-keys">0 / 0</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="muted small">Sisa RPD Hari Ini</span>
+          <strong id="ai-rpd-remaining">0 / 0</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="muted small">Model Target</span>
+          <strong style="font-size:15px;">gemini-3.8-flash</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="muted small">Reset Kuota Berikutnya</span>
+          <strong id="ai-reset-time" style="font-size:13px;">-</strong>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-bottom:16px;">
+        <form id="ai-key-form" class="stack">
+          <label class="field-label">Tambah API Key Tunggal</label>
+          <input id="ai-key-label" type="text" class="input" placeholder="Label project, mis. Helium Akun 1" />
+          <input id="ai-key-secret" type="password" class="input num-input" placeholder="AIza..." autocomplete="off" required />
+          <button type="submit" class="btn btn-primary">+ Tambah Key ke Pool</button>
+        </form>
+        <form id="ai-bulk-form" class="stack">
+          <label class="field-label">Bulk Import Banyak Key (1 Key per Baris)</label>
+          <textarea id="ai-bulk-text" class="input num-input" rows="3" placeholder="AIza...&#10;AIza...&#10;AIza..."></textarea>
+          <button type="submit" class="btn btn-ghost">Import Semua Key</button>
+        </form>
+      </div>
+
+      <div class="ai-table-wrap">
+        <table class="ai-table">
+          <thead>
+            <tr>
+              <th>Label &amp; Key</th>
+              <th>Status</th>
+              <th>RPM (4)</th>
+              <th>TPM (245k)</th>
+              <th>RPD (19)</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="ai-keys-tbody">
+            <tr><td colspan="6" class="muted small">Memuat pool API key...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:16px;">
+        <p class="field-label" style="margin-bottom:8px;">Log Penggunaan Terakhir (25 Request)</p>
+        <div id="ai-ledger-list" class="mini-list"></div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+  </main>
+
+  <script src="/dash/dash.js"></script>
+</body>
+</html>

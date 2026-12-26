@@ -1,98 +1,167 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useId } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Link } from 'react-router-dom';
 import {
   Code2, Server, Bot, Gamepad2, Cpu,
-  GraduationCap, Mail, Github, Linkedin,
+  Mail, Github, Linkedin,
   MapPin, Calendar, Briefcase, Layers,
-  ArrowRight
+  ArrowRight, Terminal, Sparkles
 } from 'lucide-react';
-import profileLogo from '../../images/icon.png';
+import profileLogo from '../../images/icon.webp';
+import SkeletonImg from './SkeletonImg';
+import SectionHeader from './ui/SectionHeader';
+import { SITE, IMAGE_DIMS } from '../design-system';
+import { useLanguage } from '../context/LanguageContext';
 
-gsap.registerPlugin(ScrollTrigger);
+const getYearsExperience = SITE.getYearsExperience;
+const getAge = SITE.getAge;
 
-// Auto-calculate years of experience
-const CODING_START_YEAR = 2019;
-const getYearsExperience = () => new Date().getFullYear() - CODING_START_YEAR;
+/* ── Custom SVG Logos selaras tema website (putih + gradasi kaca transparan) ── */
 
-const SectionHeader = ({ title, subtitle, eyebrow }) => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.5 });
+// Minecraft Java Edition — 3D isometric grass block cube
+const MinecraftJavaIcon = ({ size = 24, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    {/* Top grass diamond face */}
+    <polygon points="12,2.5 20.5,7.2 12,11.9 3.5,7.2" fill="white" fillOpacity="0.96" />
+    {/* Left isometric grass overhang lip */}
+    <polygon
+      points="3.5,7.2 12,11.9 12,14.6 10.1,13.6 10.1,15.1 8.2,14.0 8.2,12.5 6.1,11.3 6.1,12.9 3.5,11.4"
+      fill="white"
+      fillOpacity="0.72"
+    />
+    {/* Left isometric lower dirt face */}
+    <polygon
+      points="3.5,11.4 6.1,12.9 6.1,11.3 8.2,12.5 8.2,14.0 10.1,15.1 10.1,13.6 12,14.6 12,21.5 3.5,16.8"
+      fill="white"
+      fillOpacity="0.34"
+    />
+    {/* Right isometric grass overhang lip */}
+    <polygon
+      points="20.5,7.2 12,11.9 12,14.6 13.9,13.6 13.9,15.1 15.8,14.0 15.8,12.5 17.9,11.3 17.9,12.9 20.5,11.4"
+      fill="white"
+      fillOpacity="0.55"
+    />
+    {/* Right isometric lower shaded dirt face */}
+    <polygon
+      points="20.5,11.4 17.9,12.9 17.9,11.3 15.8,12.5 15.8,14.0 13.9,15.1 13.9,13.6 12,14.6 12,21.5 20.5,16.8"
+      fill="white"
+      fillOpacity="0.18"
+    />
+    {/* Crisp cube outline & center ridge */}
+    <polygon
+      points="12,2.5 20.5,7.2 20.5,16.8 12,21.5 3.5,16.8 3.5,7.2"
+      stroke="white"
+      strokeWidth="1.15"
+      strokeLinejoin="round"
+    />
+    <path d="M3.5 7.2L12 11.9L20.5 7.2M12 11.9V21.5" stroke="white" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.8" />
+  </svg>
+);
+
+// Setengah Node.js (kiri) + Setengah Python (kanan) menyatu selaras tema
+const NodePythonIcon = ({ size = 24, className = '' }) => {
+  const uid = useId();
+  const leftClipId = `${uid}-node-left`;
+  const rightClipId = `${uid}-py-right`;
+  const pyEyeMaskId = `${uid}-py-eye-mask`;
 
   return (
-    <div ref={ref} className="text-center mb-16">
-      {eyebrow && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 mb-4"
-        >
-          <div className="status-badge">
-            <div className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-            {eyebrow}
-          </div>
-        </motion.div>
-      )}
-      <motion.h2
-        initial={{ opacity: 0, y: 20 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.6, delay: 0.1 }}
-        className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-4 tracking-tight"
-        style={{ fontFamily: 'Archivo, sans-serif' }}
-      >
-        {title}
-      </motion.h2>
-      {subtitle && (
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-slate-600 dark:text-slate-400 text-lg max-w-xl mx-auto leading-relaxed"
-          style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-        >
-          {subtitle}
-        </motion.p>
-      )}
-      <motion.div
-        initial={{ scaleX: 0 }}
-        animate={isInView ? { scaleX: 1 } : {}}
-        transition={{ duration: 0.7, delay: 0.3 }}
-        className="mx-auto mt-6 h-[2px] w-20 rounded-full origin-center"
-        style={{ background: 'linear-gradient(90deg, #3B82F6, #8B5CF6, #EC4899)' }}
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <defs>
+        <clipPath id={leftClipId}>
+          <rect x="0" y="0" width="11.35" height="24" />
+        </clipPath>
+        <clipPath id={rightClipId}>
+          <rect x="12.65" y="0" width="11.35" height="24" />
+        </clipPath>
+        <mask id={pyEyeMaskId}>
+          <rect width="24" height="24" fill="white" />
+          <circle cx="14.75" cy="19.65" r="0.95" fill="black" />
+        </mask>
+      </defs>
+
+      {/* Left half: Node.js Hexagon + JS facet */}
+      <g clipPath={`url(#${leftClipId})`}>
+        <path
+          d="M12 2.4L20.2 7.15V16.85L12 21.6L3.8 16.85V7.15L12 2.4Z"
+          fill="white"
+          fillOpacity="0.22"
+          stroke="white"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M12 5.9L6.8 8.9V15.1L12 18.1"
+          fill="white"
+          fillOpacity="0.72"
+        />
+        <path
+          d="M8.5 14.3V9.7L11.5 14.3V9.7"
+          stroke="white"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </g>
+
+      {/* Center seam pembelah halus */}
+      <line
+        x1="12"
+        y1="2.2"
+        x2="12"
+        y2="21.8"
+        stroke="white"
+        strokeWidth="1.15"
+        strokeOpacity="0.7"
+        strokeLinecap="round"
       />
-    </div>
+
+      {/* Right half: Python Twin-Snake logo */}
+      <g clipPath={`url(#${rightClipId})`}>
+        {/* Top snake segment visible on right */}
+        <path
+          d="M11.914 2C6.82 2 7.138 4.208 7.138 4.208l.006 2.288h4.862v.687H5.21S2 6.82 2 11.882c0 5.063 2.801 4.883 2.801 4.883h1.672v-2.35s-.09-2.801 2.756-2.801h4.748s2.668.043 2.668-2.578V4.643S17.05 2 11.914 2z"
+          fill="white"
+          fillOpacity="0.95"
+        />
+        {/* Bottom snake segment visible on right with eye cutout */}
+        <path
+          d="M12.086 22c5.094 0 4.776-2.208 4.776-2.208l-.006-2.288h-4.862v-.687h6.796S22 17.18 22 12.118c0-5.063-2.801-4.883-2.801-4.883h-1.672v2.35s.09 2.801-2.756 2.801H10.023s-2.668-.043-2.668 2.578v4.393S6.95 22 12.086 22z"
+          fill="white"
+          fillOpacity="0.62"
+          mask={`url(#${pyEyeMaskId})`}
+        />
+      </g>
+    </svg>
   );
 };
 
-const SkillCard = ({ icon: Icon, title, description, gradient, delay }) => {
+const SkillCard = ({ icon: Icon, title, description, gradient, delay, iconSize = 22 }) => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.3 });
+  const isInView = useInView(ref, { once: true, amount: 0.08 });
 
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 21 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay }}
-      whileHover={{ y: -6, scale: 1.02 }}
-      className="glass-card p-6 cursor-default group"
+      transition={{ duration: 0.55, delay }}
+      whileHover={{ y: -5, scale: 1.02 }}
+      className="glass-card p-[21px] cursor-default group"
     >
       <div
-        className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-all duration-300 group-hover:scale-110"
+        className="w-[46px] h-[46px] rounded-[13px] flex items-center justify-center mb-[13px] transition-all duration-300 group-hover:scale-110 shadow-lg shadow-black/15 border border-white/15"
         style={{ background: gradient }}
       >
-        <Icon size={22} className="text-white" />
+        <Icon size={iconSize} className="text-white" />
       </div>
       <h3
-        className="text-lg font-bold text-slate-900 dark:text-white mb-2"
+        className="text-lg font-bold text-slate-900 dark:text-white mb-[8px]"
         style={{ fontFamily: 'Archivo, sans-serif' }}
       >
         {title}
       </h3>
-      <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+      <p className="text-slate-600 dark:text-slate-400 text-sm leading-[1.618]" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
         {description}
       </p>
     </motion.div>
@@ -101,7 +170,7 @@ const SkillCard = ({ icon: Icon, title, description, gradient, delay }) => {
 
 const LanguageBar = ({ lang, level, color, delay }) => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.5 });
+  const isInView = useInView(ref, { once: true, amount: 0.1 });
 
   return (
     <div ref={ref} className="space-y-1.5">
@@ -123,16 +192,12 @@ const LanguageBar = ({ lang, level, color, delay }) => {
 };
 
 const About = () => {
-  const timelineRef = useRef(null);
-  const lineRef = useRef(null);
-  const dotRefs = useRef([]);
-  const cardRefs = useRef([]);
-
+  const { t } = useLanguage();
   const skills = [
-    { icon: Code2,    title: 'Web Development',  description: 'Building modern, responsive interfaces with React, Vite, and Tailwind CSS.', gradient: 'linear-gradient(135deg, #3B82F6, #2563EB)', delay: 0 },
-    { icon: Server,   title: 'Server Management', description: 'Setting up and managing VPS, reverse proxies, and Docker environments.', gradient: 'linear-gradient(135deg, #8B5CF6, #7C3AED)', delay: 0.08 },
-    { icon: Bot,      title: 'Bot Development',   description: 'Building automation bots for Discord, WhatsApp, and other platforms.', gradient: 'linear-gradient(135deg, #06B6D4, #0891B2)', delay: 0.16 },
-    { icon: Gamepad2, title: 'Minecraft Plugins', description: 'Creating custom Java plugins and managing Minecraft server networks.', gradient: 'linear-gradient(135deg, #10B981, #059669)', delay: 0.24 },
+    { icon: Code2,             title: t.about.skills[0].title, description: t.about.skills[0].description, gradient: 'linear-gradient(135deg, #3B82F6, #2563EB)', delay: 0 },
+    { icon: Server,            title: t.about.skills[1].title, description: t.about.skills[1].description, gradient: 'linear-gradient(135deg, #8B5CF6, #7C3AED)', delay: 0.08 },
+    { icon: NodePythonIcon,    title: t.about.skills[2].title, description: t.about.skills[2].description, gradient: 'linear-gradient(135deg, #06B6D4, #3B82F6)', delay: 0.16, iconSize: 25 },
+    { icon: MinecraftJavaIcon, title: t.about.skills[3].title, description: t.about.skills[3].description, gradient: 'linear-gradient(135deg, #10B981, #059669)', delay: 0.24, iconSize: 25 },
   ];
 
   const languages = [
@@ -143,114 +208,73 @@ const About = () => {
     { lang: 'Python',     level: 50, color: 'linear-gradient(90deg, #306998, #06B6D4)' },
   ];
 
-  const timeline = [
-    { year: '2019', title: 'Started Coding', subtitle: 'First HTML/CSS experiments', active: false, icon: Code2 },
-    { year: '2021', title: 'JS & Node.js', subtitle: 'Built first Discord bots', active: false, icon: Bot },
-    { year: '2022', title: 'Minecraft Dev', subtitle: 'Java plugins & server setup', active: false, icon: Gamepad2 },
-    { year: '2023', title: 'React & Modern Web', subtitle: 'Launched Portfolio 1.0', active: false, icon: Code2 },
-    { year: '2024', title: 'Robotics & IoT', subtitle: 'Smart devices & hardware automation', active: true, icon: Cpu },
+  const timelineMeta = [
+    { active: false, icon: Code2, accent: '#38BDF8' },
+    { active: false, icon: Bot, accent: '#60A5FA' },
+    { active: false, icon: Gamepad2, accent: '#34D399' },
+    { active: false, icon: Code2, accent: '#A78BFA' },
+    { active: false, icon: Cpu, accent: '#FBBF24' },
+    { active: false, icon: Terminal, accent: '#22D3EE' },
+    { active: true,  icon: Sparkles, accent: '#8B5CF6' },
   ];
+  const timeline = t.about.timeline.map((item, idx) => ({ ...item, ...timelineMeta[idx] }));
 
   const techStack = ['React', 'Node.js', 'JavaScript', 'Java', 'TailwindCSS', 'Discord.js', 'Express', 'Vite'];
 
   const infoCards = [
-    { icon: MapPin,     label: 'Location',    value: 'Muara Enim, Indonesia' },
-    { icon: Calendar,   label: 'Age',         value: '17 years old' },
-    { icon: Briefcase,  label: 'Experience',  value: `${getYearsExperience()}+ years` },
-    { icon: Layers,     label: 'Projects',    value: '15+ completed' },
+    { icon: MapPin,     label: t.about.info.location,   value: 'Muara Enim, Indonesia' },
+    { icon: Calendar,   label: t.about.info.age,        value: t.about.info.ageValue(getAge()) },
+    { icon: Briefcase,  label: t.about.info.experience, value: t.about.info.expValue(getYearsExperience()) },
+    { icon: Layers,     label: t.about.info.projects,   value: t.about.info.projectsValue },
   ];
 
-  // Staggered GSAP Entry Animations for Horizontal Timeline
-  useEffect(() => {
-    const el = timelineRef.current;
-    if (!el) return;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 85%',
-          toggleActions: 'play none none none',
-        }
-      });
-
-      // 1. Animate horizontal track line
-      if (lineRef.current) {
-        tl.fromTo(lineRef.current, 
-          { scaleX: 0 }, 
-          { scaleX: 1, duration: 0.8, ease: 'power2.out', transformOrigin: 'left center' }
-        );
-      }
-
-      // 2. Animate timeline dots/nodes
-      if (dotRefs.current.length > 0) {
-        tl.fromTo(dotRefs.current.filter(Boolean), 
-          { scale: 0, opacity: 0 }, 
-          { scale: 1, opacity: 1, duration: 0.4, stagger: 0.1, ease: 'back.out(1.8)' },
-          '-=0.4'
-        );
-      }
-
-      // 3. Staggered reveal cards
-      if (cardRefs.current.length > 0) {
-        tl.fromTo(cardRefs.current.filter(Boolean), 
-          { y: 20, opacity: 0 }, 
-          { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: 'power2.out' },
-          '-=0.3'
-        );
-      }
-    }, el);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <section id="about" className="py-24 bg-transparent relative">
+    <section id="about" className="py-[55px] md:py-[89px] bg-transparent relative">
       {/* Subtle bg orbs */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="orb orb-purple w-[350px] h-[350px] top-0 right-0 opacity-30" style={{ filter: 'blur(80px)' }} />
-        <div className="orb orb-teal w-[250px] h-[250px] bottom-0 left-0 opacity-20" style={{ filter: 'blur(70px)' }} />
+        <div className="orb orb-purple w-[350px] h-[350px] top-0 right-0 opacity-30" />
+        <div className="orb orb-teal w-[250px] h-[250px] bottom-0 left-0 opacity-20" />
       </div>
 
       <div className="container-portfolio relative z-10">
         <SectionHeader
-          eyebrow="Who I am"
-          title={<>About <span className="grad-text">Me</span></>}
-          subtitle="A passionate teenage developer from Indonesia, exploring the world of technology and building things that matter."
+          title={<>{t.about.title} <span className="grad-text">{t.about.highlight}</span></>}
+          subtitle={t.about.subtitle}
         />
 
-        {/* Bio + Info Cards Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
+        {/* Bio + Info Cards Grid — Fibonacci gap (21px, 34px) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-[21px] lg:gap-[34px] mb-[55px] md:mb-[89px]">
           {/* Bio text column (7 cols) */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 space-y-[13px] md:space-y-[21px]">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="glass-card p-7"
+              className="glass-card p-[21px] md:p-[34px]"
             >
-              <h3 className="text-xl font-bold mb-3 grad-text" style={{ fontFamily: 'Archivo, sans-serif' }}>
-                Who am I?
+              <h3 className="text-xl font-bold mb-[13px] grad-text" style={{ fontFamily: 'Archivo, sans-serif' }}>
+                {t.about.whoTitle}
               </h3>
-              <p className="text-slate-600 dark:text-slate-300 leading-relaxed" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                I'm{' '}
+              <p className="text-slate-600 dark:text-slate-300 text-[15px] md:text-base leading-[1.618]" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                {t.about.whoP1_a}{' '}
                 <strong className="text-slate-900 dark:text-white">Haikal Mabrur</strong>
-                {' '}— often known online as{' '}
-                <span className="text-primary-400 font-semibold">AnakTentara</span> or <span className="text-primary-400 font-semibold">aten</span>{' '}
-                — a teenage developer from{' '}
-                <strong className="text-slate-900 dark:text-white">Muara Enim, Sumatera Selatan</strong>, Indonesia.
-                Siswa{' '}
+                {' '}{t.about.whoP1_b}{' '}
+                <span className="text-primary-400 font-semibold">AnakTentara</span> {t.about.whoP1_or}{' '}
+                <span className="text-primary-400 font-semibold">aten</span>{' '}
+                {t.about.whoP1_c}{' '}
+                <strong className="text-slate-900 dark:text-white">Muara Enim, Sumatera Selatan</strong>
+                {t.about.whoP1_d}{' '}
                 <strong className="text-slate-900 dark:text-white">MAN 1 Muara Enim</strong>{' '}
-                yang aktif dalam kegiatan{' '}
+                {t.about.whoP1_e}{' '}
                 <strong className="text-slate-900 dark:text-white">PIK-R</strong>{' '}
-                dan berbagai proyek digital.
+                {t.about.whoP1_f}
               </p>
-              <p className="text-slate-600 dark:text-slate-300 leading-relaxed mt-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                Since I was 12, I've been diving deep into technology — from building HTML websites and managing{' '}
+              <p className="text-slate-600 dark:text-slate-300 text-[15px] md:text-base leading-[1.618] mt-[13px]" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                {t.about.whoP2_a}{' '}
                 <strong className="text-slate-900 dark:text-white">Minecraft servers</strong>{' '}
-                (NaturalSMP) to engineering autonomous{' '}
-                <strong className="text-slate-900 dark:text-white">AI assistants</strong> (AI-Haikaru).
+                {t.about.whoP2_b}{' '}
+                <strong className="text-slate-900 dark:text-white">AI assistants</strong> {t.about.whoP2_c}
               </p>
             </motion.div>
 
@@ -259,24 +283,24 @@ const About = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="glass-card p-7"
+              className="glass-card p-[21px] md:p-[34px]"
             >
-              <h3 className="text-xl font-bold mb-3 grad-text-teal" style={{ fontFamily: 'Archivo, sans-serif' }}>
-                My Journey
+              <h3 className="text-xl font-bold mb-[13px] grad-text-teal" style={{ fontFamily: 'Archivo, sans-serif' }}>
+                {t.about.journeyTitle}
               </h3>
-              <p className="text-slate-600 dark:text-slate-300 leading-relaxed" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                What started as curiosity about how websites work grew into a full-blown passion for
-                software development and creative media. Beyond coding, I'm also a{' '}
-                <strong className="text-slate-900 dark:text-white">fotografer</strong>,{' '}
-                <strong className="text-slate-900 dark:text-white">videografer</strong>, dan{' '}
-                <strong className="text-slate-900 dark:text-white">video editor</strong>{' '}
-                — I love capturing moments as much as building digital experiences.
+              <p className="text-slate-600 dark:text-slate-300 text-[15px] md:text-base leading-[1.618]" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                {t.about.journeyP1_a}{' '}
+                <strong className="text-slate-900 dark:text-white">{t.about.journeyP1_p}</strong>,{' '}
+                <strong className="text-slate-900 dark:text-white">{t.about.journeyP1_v}</strong>, {t.about.journeyP1_and}{' '}
+                <strong className="text-slate-900 dark:text-white">{t.about.journeyP1_e}</strong>{' '}
+                {t.about.journeyP1_b}
               </p>
-              <p className="text-slate-600 dark:text-slate-300 leading-relaxed mt-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                I build intelligent solutions like{' '}
-                <strong className="text-slate-900 dark:text-white">AI-Haikaru</strong>, previously fostered community in{' '}
-                <strong className="text-slate-900 dark:text-white">NaturalSMP</strong>,{' '}
-                and continuously ship projects that solve real-world problems.
+              <p className="text-slate-600 dark:text-slate-300 text-[15px] md:text-base leading-[1.618] mt-[13px]" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                {t.about.journeyP2_a}{' '}
+                <strong className="text-slate-900 dark:text-white">AI-Haikaru</strong>
+                {t.about.journeyP2_b}{' '}
+                <strong className="text-slate-900 dark:text-white">NaturalSMP</strong>
+                {t.about.journeyP2_c}
               </p>
             </motion.div>
 
@@ -286,7 +310,7 @@ const About = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="flex flex-wrap gap-2"
+              className="flex flex-wrap gap-[8px]"
             >
               {techStack.map((tech, i) => (
                 <motion.span
@@ -304,37 +328,46 @@ const About = () => {
           </div>
 
           {/* Info Card column (5 cols) */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5 space-y-[21px]">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="glass-card p-6 flex flex-col gap-6"
+              className="glass-card p-[21px] md:p-[34px] flex flex-col gap-[21px]"
             >
               <div>
-                <div className="flex items-center gap-3 mb-5">
-                  <img src={profileLogo} alt="Haikal" className="w-14 h-14 rounded-xl object-cover border border-white/5" />
+                <div className="flex items-center gap-[13px] mb-[21px]">
+                  <SkeletonImg
+                    src={profileLogo}
+                    alt="Haikal"
+                    width={IMAGE_DIMS.avatar.width}
+                    height={IMAGE_DIMS.avatar.height}
+                    className="w-[55px] h-[55px] rounded-[13px] object-cover border border-slate-200 dark:border-white/10"
+                    wrapClassName="w-[55px] h-[55px] rounded-[13px] flex-shrink-0"
+                    skeletonClass="rounded-[13px]"
+                    loading="lazy"
+                  />
                   <div>
-                    <h3 className="text-white font-bold text-lg" style={{ fontFamily: 'Archivo, sans-serif' }}>Haikal Mabrur</h3>
-                    <p className="text-slate-400 text-sm" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>Student Developer · Indonesia</p>
+                    <h3 className="text-slate-900 dark:text-white font-bold text-lg" style={{ fontFamily: 'Archivo, sans-serif' }}>Haikal Mabrur</h3>
+                    <p className="text-slate-500 dark:text-slate-400 text-sm" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{t.about.studentDev}</p>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-[8px] sm:gap-[13px]">
                   {infoCards.map(({ icon: Icon, label, value }) => (
-                    <div key={label} className="flex items-start gap-2.5 p-3 rounded-xl bg-white/5 border border-white/5">
-                      <Icon size={14} className="text-primary-400 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="text-slate-500 text-xs" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{label}</p>
-                        <p className="text-white text-sm font-semibold" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{value}</p>
+                    <div key={label} className="flex items-start gap-[8px] p-[13px] rounded-[13px] bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/5">
+                      <Icon size={14} className="text-primary-500 dark:text-primary-400 mt-0.5 flex-shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-slate-500 dark:text-slate-400 text-xs" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{label}</p>
+                        <p className="text-slate-900 dark:text-white text-[13px] sm:text-sm font-semibold leading-snug" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{value}</p>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Social links row */}
-              <div className="mt-6 flex gap-2">
+              {/* Social links row — Thumb-Theory >=44px touch height */}
+              <div className="flex gap-[8px]">
                 {[
                   { icon: Github,   href: 'https://github.com/AnakTentara',          label: 'GitHub' },
                   { icon: Linkedin, href: 'https://linkedin.com/in/haikal-mabrur',    label: 'LinkedIn' },
@@ -346,7 +379,7 @@ const About = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 border border-white/10 hover:border-white/20 hover:bg-white/8 hover:text-white transition-all duration-200 cursor-pointer"
+                    className="flex-1 min-h-[44px] flex items-center justify-center gap-[5px] py-[10px] rounded-[13px] text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 hover:bg-slate-100 dark:hover:bg-white/[0.08] hover:text-slate-900 dark:hover:text-white active:scale-[0.96] transition-all duration-200 cursor-pointer"
                     style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                   >
                     <Icon size={14} />
@@ -358,87 +391,163 @@ const About = () => {
           </div>
         </div>
 
-        {/* Horizontal Coding Journey Timeline Showcase */}
-        <div ref={timelineRef} className="mb-24 relative">
-          <h3
-            className="text-2xl font-black text-center text-white mb-12"
-            style={{ fontFamily: 'Archivo, sans-serif' }}
-          >
-            My Coding <span className="grad-text">Journey</span>
-          </h3>
-
-          {/* Desktop Timeline Track Line */}
-          <div className="hidden md:block absolute left-10 right-10 top-1/2 -translate-y-4 h-[2px] bg-white/5 z-0">
-            <div 
-              ref={lineRef}
-              className="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 origin-left"
-              style={{ transform: 'scaleX(0)' }}
-            />
+        {/* Coding Journey — Restyled Bento Milestones Showcase */}
+        <div className="mb-[55px] md:mb-[89px] relative">
+          <div className="text-center mb-[21px] md:mb-[34px]">
+            <h3
+              className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-[8px]"
+              style={{ fontFamily: 'Archivo, sans-serif' }}
+            >
+              {t.about.codingTitle} <span className="grad-text">{t.about.codingHighlight}</span>
+            </h3>
+            <p className="text-slate-500 dark:text-slate-400 text-sm max-w-md mx-auto leading-[1.618]" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+              {t.about.codingSubtitle}
+            </p>
           </div>
 
-          {/* Horizontal Track Grid */}
-          <div className="flex md:grid md:grid-cols-5 overflow-x-auto md:overflow-x-visible snap-x snap-mandatory gap-5 pb-6 md:pb-0 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0 relative z-10">
-            {timeline.map((item, idx) => (
-              <div 
-                key={idx} 
-                ref={el => cardRefs.current[idx] = el}
-                className="min-w-[260px] md:min-w-0 flex-1 snap-center flex flex-col items-center text-center opacity-0"
-              >
-                {/* Connecting Dot/Node */}
-                <div className="relative mb-6 flex items-center justify-center">
-                  <div 
-                    ref={el => dotRefs.current[idx] = el}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-500 relative z-10 ${
-                      item.active 
-                        ? 'bg-primary text-white shadow-[0_0_20px_rgba(59,130,246,0.6)] border border-primary-200' 
-                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400'
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[13px] md:gap-[21px] relative z-10">
+            {timeline.map((item, idx) => {
+              const isSpotlight = item.active;
+              const stepNum = String(idx + 1).padStart(2, '0');
+              return (
+                <motion.div
+                  key={item.year}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.05 }}
+                  transition={{ duration: 0.45, delay: idx * 0.05 }}
+                  whileHover={{ y: -4 }}
+                  className={isSpotlight ? 'sm:col-span-2 lg:col-span-3' : ''}
+                >
+                  <div
+                    className={`glass-card h-full relative overflow-hidden border group ${
+                      isSpotlight
+                        ? 'p-[21px] md:p-[34px] border-blue-500/30 dark:border-blue-400/25 bg-gradient-to-br from-blue-500/[0.08] via-purple-500/[0.05] to-transparent dark:from-blue-500/[0.12] dark:via-purple-500/[0.06] dark:to-transparent'
+                        : 'p-[21px] border-slate-200/80 dark:border-white/10 hover:border-blue-400/30 dark:hover:border-white/20'
                     }`}
                   >
-                    <item.icon size={16} />
-                  </div>
-                  {/* Decorative pulse ring for active state */}
-                  {item.active && (
-                    <div className="absolute w-12 h-12 rounded-full border border-primary/40 animate-ping opacity-75" />
-                  )}
-                </div>
+                    {/* Top era hairline accent */}
+                    {!isSpotlight && (
+                      <div
+                        className="absolute top-0 inset-x-0 h-[2px] opacity-60 group-hover:opacity-100 transition-opacity duration-300"
+                        style={{
+                          background: `linear-gradient(90deg, ${item.accent}, transparent 80%)`,
+                        }}
+                      />
+                    )}
 
-                {/* Timeline Card */}
-                <motion.div
-                  whileHover={{ y: -4, scale: 1.02 }}
-                  className={`glass-card p-5 w-full border ${
-                    item.active 
-                      ? 'border-primary/20 dark:border-primary/25 bg-primary/5 dark:bg-slate-950/50' 
-                      : 'border-slate-200 dark:border-white/5 bg-white/40 dark:bg-slate-950/20'
-                  }`}
-                >
-                  <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full inline-block mb-3 ${
-                    item.active 
-                      ? 'bg-primary/10 dark:bg-primary/20 text-primary-600 dark:text-primary-300' 
-                      : 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400'
-                  }`} style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                    {item.year}
-                  </span>
-                  <h4 className="text-slate-900 dark:text-white font-bold text-base mb-1" style={{ fontFamily: 'Archivo, sans-serif' }}>
-                    {item.title}
-                  </h4>
-                  <p className="text-slate-500 dark:text-slate-400 text-xs leading-relaxed" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                    {item.subtitle}
-                  </p>
+                    {isSpotlight ? (
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-[21px]">
+                        <div className="flex items-start gap-[13px] sm:gap-[21px]">
+                          <div className="w-[46px] h-[46px] rounded-[13px] bg-gradient-to-br from-blue-500 to-purple-500 text-white flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/25">
+                            <item.icon size={21} />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-[8px] mb-[8px]">
+                              <span
+                                className="text-xs font-bold px-[13px] py-[3px] rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white tracking-wide shadow-sm"
+                                style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                              >
+                                {item.year} · {t.about.presentSuffix}
+                              </span>
+                            </div>
+                            <h4
+                              className="text-slate-900 dark:text-white font-extrabold text-xl mb-[5px]"
+                              style={{ fontFamily: 'Archivo, sans-serif' }}
+                            >
+                              {item.title}
+                            </h4>
+                            <p
+                              className="text-slate-600 dark:text-slate-300 text-sm leading-[1.618]"
+                              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                            >
+                              {item.subtitle}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-[8px] md:justify-end">
+                          {t.about.focusTags.map((focus) => (
+                            <span
+                              key={focus}
+                              className="text-xs font-medium px-[13px] py-[5px] rounded-full bg-slate-900/5 dark:bg-white/10 border border-slate-900/10 dark:border-white/15 text-slate-800 dark:text-slate-100"
+                              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                            >
+                              {focus}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col h-full justify-between relative">
+                        {/* Subtle editorial step number watermark */}
+                        <span
+                          className="absolute -bottom-2 -right-1 text-[42px] font-black leading-none pointer-events-none select-none text-slate-900/[0.04] dark:text-white/[0.04]"
+                          style={{ fontFamily: 'Archivo, sans-serif' }}
+                          aria-hidden="true"
+                        >
+                          {stepNum}
+                        </span>
+
+                        <div>
+                          <div className="flex items-center justify-between gap-[13px] mb-[13px]">
+                            {/* High-contrast luminous year pill with status dot */}
+                            <span
+                              className="inline-flex items-center gap-[8px] text-xs font-bold px-[13px] py-[5px] rounded-full bg-slate-900 text-white dark:bg-[#131C36] dark:text-white border border-slate-800/80 dark:border-white/15 tracking-wide shadow-sm"
+                              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                            >
+                              <span
+                                className="w-[6px] h-[6px] rounded-full shrink-0"
+                                style={{
+                                  backgroundColor: item.accent,
+                                  boxShadow: `0 0 8px ${item.accent}`,
+                                }}
+                              />
+                              {item.year}
+                            </span>
+
+                            <div
+                              className="w-[34px] h-[34px] rounded-[10px] border border-slate-200/80 dark:border-white/10 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105"
+                              style={{
+                                background: `linear-gradient(135deg, ${item.accent}22, transparent)`,
+                                color: item.accent,
+                              }}
+                            >
+                              <item.icon size={16} />
+                            </div>
+                          </div>
+
+                          <h4
+                            className="text-slate-900 dark:text-white font-bold text-base mb-[5px]"
+                            style={{ fontFamily: 'Archivo, sans-serif' }}
+                          >
+                            {item.title}
+                          </h4>
+                          <p
+                            className="text-slate-600 dark:text-slate-300 text-[13px] leading-[1.618]"
+                            style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                          >
+                            {item.subtitle}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </motion.div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         {/* Skills grid */}
-        <div className="mb-20">
+        <div className="mb-[55px] md:mb-[89px]">
           <h3
-            className="text-2xl font-black text-center text-slate-900 dark:text-white mb-8"
+            className="text-2xl font-black text-center text-slate-900 dark:text-white mb-[21px] md:mb-[34px]"
             style={{ fontFamily: 'Archivo, sans-serif' }}
           >
-            What I <span className="grad-text">Do</span>
+            {t.about.whatIDo} <span className="grad-text">{t.about.whatIDoHighlight}</span>
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[13px] md:gap-[21px]">
             {skills.map((skill) => (
               <SkillCard key={skill.title} {...skill} />
             ))}
@@ -446,18 +555,18 @@ const About = () => {
         </div>
 
         {/* Language proficiency */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[21px] md:gap-[34px] mb-[34px]">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="glass-card p-7"
+            className="glass-card p-[21px] md:p-[34px]"
           >
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-6" style={{ fontFamily: 'Archivo, sans-serif' }}>
-              Programming Languages
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-[21px]" style={{ fontFamily: 'Archivo, sans-serif' }}>
+              {t.about.progLangs}
             </h3>
-            <div className="space-y-4">
+            <div className="space-y-[13px]">
               {languages.map((item, i) => (
                 <LanguageBar key={item.lang} {...item} delay={i * 0.1 + 0.2} />
               ))}
@@ -469,35 +578,34 @@ const About = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="glass-card p-7"
+            className="glass-card p-[21px] md:p-[34px]"
           >
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-6" style={{ fontFamily: 'Archivo, sans-serif' }}>
-              Human Languages
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-[21px]" style={{ fontFamily: 'Archivo, sans-serif' }}>
+              {t.about.humanLangs}
             </h3>
-            <div className="space-y-4">
-              <LanguageBar lang="Indonesian" level={100} color="linear-gradient(90deg, #10B981, #059669)" delay={0.2} />
-              <LanguageBar lang="English"    level={85}  color="linear-gradient(90deg, #3B82F6, #60A5FA)" delay={0.3} />
+            <div className="space-y-[13px]">
+              <LanguageBar lang={t.about.langId} level={100} color="linear-gradient(90deg, #10B981, #059669)" delay={0.2} />
+              <LanguageBar lang={t.about.langEn} level={85}  color="linear-gradient(90deg, #3B82F6, #60A5FA)" delay={0.3} />
             </div>
 
-            <div className="mt-8 p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-950/40 backdrop-blur-sm">
-              <p className="text-slate-700 dark:text-slate-200 text-sm italic leading-relaxed" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                "I believe every line of code is a small step toward building something meaningful.
-                Learning never stops — and that's what makes this journey exciting."
+            <div className="mt-[21px] p-[13px] sm:p-[21px] rounded-[13px] border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-950/40 backdrop-blur-sm">
+              <p className="text-slate-700 dark:text-slate-200 text-sm italic leading-[1.618]" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+                {t.about.quote}
               </p>
-              <p className="text-slate-500 dark:text-slate-400 text-xs mt-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>— Haikal Mabrur</p>
+              <p className="text-slate-500 dark:text-slate-400 text-xs mt-[8px]" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>— Haikal Mabrur</p>
             </div>
           </motion.div>
         </div>
 
-        {/* CTA */}
-        <div className="flex justify-end">
-          <Link to="/more-about" className="cursor-pointer">
+        {/* CTA — full-width thumb button on mobile, right-aligned on desktop */}
+        <div className="flex justify-center sm:justify-end">
+          <Link to="/more-about" className="w-full sm:w-auto cursor-pointer">
             <motion.div
               whileHover={{ scale: 1.03, x: 4 }}
               whileTap={{ scale: 0.97 }}
-              className="inline-flex items-center gap-2 btn-primary"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 btn-primary"
             >
-              More About Me
+              {t.about.moreAboutCta}
               <ArrowRight size={16} />
             </motion.div>
           </Link>

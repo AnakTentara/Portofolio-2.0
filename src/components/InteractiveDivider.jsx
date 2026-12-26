@@ -58,10 +58,7 @@ const InteractiveDivider = () => {
   return (
     <div 
       ref={containerRef}
-      className="relative w-full h-28 flex items-center justify-center overflow-hidden"
-      style={{ 
-        background: 'linear-gradient(to bottom, rgba(15, 7, 30, 0.9), rgba(25, 15, 40, 0.85))'
-      }}
+      className="relative w-full h-[89px] sm:h-[112px] flex items-center justify-center overflow-hidden bg-gradient-to-b from-slate-100/85 to-slate-200/75 dark:from-[#0f071e]/90 dark:to-[#190f28]/85 transition-colors duration-500"
       onMouseMove={handleMouseMove}
       onTouchMove={handleTouch}
     >

@@ -7,6 +7,14 @@ Format ini didasarkan pada [Keep a Changelog](https://keepachangelog.com/id/1.0.
 ## [Belum dirilis]
 
 ### Ditambahkan
+- **Integrasi Proyek OkiruDrink (`okirudrink.haikaldev.my.id`)**:
+  - Menambahkan kartu proyek **OkiruDrink (Aplikasi Minuman Herbal)** ke halaman utama (`Projects.jsx`) dan arsip proyek (`MoreProjects.jsx`) lengkap dengan aset hero `images/okirudrink.webp` (`960×593`), kategori `Web`, tautan live `https://okirudrink.haikaldev.my.id`, dan tautan repository `https://github.com/AnakTentara/OkiruDrink`.
+  - Menambahkan dukungan status & badge **`Prototype` / `Prototipe`** berwarna hijau-botanical pada `Projects.jsx`, `MoreProjects.jsx`, dan `ProjectModal.jsx`.
+  - Menambahkan terjemahan dwibahasa (`ID` & `EN`) untuk `items[7]` (`OkiruDrink`), `projects.prototypeBadge`, dan `moreProjects.status.Prototype` di `src/data/translations.js`.
+  - Menambahkan dimensi intrinsik `IMAGE_DIMS.projectOkiru` di `src/design-system.js` agar bebas *layout shift* (CLS).
+  - Memperbarui metadata SEO (`keywords`, `knowsAbout` di `index.html`) serta tanggal `lastmod` pada `public/sitemap.xml`.
+- **Dokumentasi `README.md`**:
+  - Menulis ulang `README.md` agar akurat dengan arsitektur v3.x (Liquid Glass, dwibahasa ID/EN, tabel daftar proyek, backend `node:sqlite`, Rust AI engine, PM2, Cloudflare Zero Trust Tunnel, dan struktur direktori).
 - **Highlight Proyek AI-Haikaru**:
   - Menambahkan proyek **AI-Haikaru (WhatsApp Assistant)** di posisi pertama sebagai *Latest & Highlighted Project* lengkap dengan badge status animasi, kategori *Bot*, tautan resmi `https://ai.haikaldev.my.id` dan repository GitHub `https://github.com/AnakTentara/AI-Haikaru`.
   - Mengintegrasikan aset logo resmi AI-Haikaru ke dalam galeri proyek `images/ai-haikaru.png`.

@@ -1,212 +1,260 @@
 import React, { useState, useRef } from 'react';
-import { motion, AnimatePresence, useInView } from 'framer-motion';
-import { ExternalLink, ArrowRight, Github, Code2, Server, Bot, Film } from 'lucide-react';
+import { motion, useInView } from 'framer-motion';
+import { ArrowRight, Code2, Server, Bot, Film, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import projectPictAIHaikaru from '../../images/ai-haikaru.png';
-import projectPictPortov1 from '../../images/1stportofolio.png';
-import projectPictPortov2 from '../../images/screenshot-portofolio.png';
-import projectPictNaturalSMP from '../../images/naturalsmp-screenshot.png';
-import projectPictNaniKore from '../../images/nanikoregroup.png';
+import projectPictAIHaikaru from '../../images/ai-haikaru.webp';
+import projectPictPortov1 from '../../images/1stportofolio.webp';
+import projectPictPortov2 from '../../images/screenshot-portofolio.webp';
+import projectPictNaturalSMP from '../../images/naturalsmp-screenshot.webp';
+import projectPictNaniKore from '../../images/nanikoregroup.webp';
+import projectPictSchoolEcosystem from '../../images/school-organization-ecosystem.webp';
+import projectPictOkiruDrink from '../../images/okirudrink.webp';
+import SkeletonImg from './SkeletonImg';
+import ProjectModal, { getProjectImageDims } from './ProjectModal';
+import SectionHeader from './ui/SectionHeader';
+import { IMAGE_DIMS } from '../design-system';
+import { useLanguage } from '../context/LanguageContext';
 
-const TiltCard = ({ children, className = '', isHovered, setIsHovered }) => {
+/* ── Extract YouTube ID for fast card thumbnail without eager iframe load ── */
+const getYouTubeThumb = (url) => {
+  if (!url) return '';
+  const match = url.match(/(?:embed\/|v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  return match ? `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg` : '';
+};
+
+/* ── 3D Tilt Card — preserve-3d terpisah + mutasi DOM langsung agar 60fps tanpa re-render ── */
+const TiltCard = ({ children, onClick, className = '' }) => {
   const cardRef = useRef(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [glow, setGlow] = useState({ x: 50, y: 50 });
+  const spotlightRef = useRef(null);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const isTouchEnv = () =>
+    typeof window !== 'undefined' && window.matchMedia?.('(hover: none)').matches;
 
   const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const card = cardRef.current;
-    const rect = card.getBoundingClientRect();
+    if (!cardRef.current || isTouchEnv()) return;
+    const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
+
     const xc = rect.width / 2;
     const yc = rect.height / 2;
-    
-    // Smooth responsive tilt calculations
-    const tiltX = -(y - yc) / 12;
-    const tiltY = (x - xc) / 12;
-    
+
+    const tiltX = -(y - yc) / 16;
+    const tiltY = (x - xc) / 16;
+
     const glowX = (x / rect.width) * 100;
     const glowY = (y / rect.height) * 100;
 
-    setTilt({ x: tiltX, y: tiltY });
-    setGlow({ x: glowX, y: glowY });
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    setTilt({ x: 0, y: 0 });
+    cardRef.current.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(1.02)`;
+    if (spotlightRef.current) {
+      spotlightRef.current.style.background = `radial-gradient(280px circle at ${glowX.toFixed(1)}% ${glowY.toFixed(1)}%, rgba(255, 255, 255, 0.14), transparent 72%)`;
+    }
   };
 
   const handleMouseEnter = () => {
+    if (isTouchEnv()) return;
     setIsHovered(true);
+    if (cardRef.current) {
+      cardRef.current.style.transition = 'transform 90ms cubic-bezier(0.2, 0, 0.2, 1)';
+    }
+  };
+
+  const handleMouseLeave = () => {
+    if (isTouchEnv()) return;
+    setIsHovered(false);
+    if (cardRef.current) {
+      cardRef.current.style.transition = 'transform 480ms cubic-bezier(0.22, 1, 0.36, 1)';
+      cardRef.current.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+    }
   };
 
   return (
-    <div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      className={`relative transition-all duration-300 ease-out cursor-pointer ${className}`}
-      style={{
-        transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(${isHovered ? 1.02 : 1})`,
-        transformStyle: 'preserve-3d',
-      }}
-    >
-      {/* Glossy Reflection Overlay */}
+    <div style={{ perspective: '1100px' }} className="h-full">
       <div
-        className="absolute inset-0 pointer-events-none rounded-2xl z-20 transition-opacity duration-500"
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        onClick={onClick}
+        className={`relative group h-full cursor-pointer active:scale-[0.985] transition-transform md:active:scale-100 ${className}`}
         style={{
-          background: isHovered 
-            ? `radial-gradient(circle 220px at ${glow.x}% ${glow.y}%, rgba(255, 255, 255, 0.08), transparent 80%)`
-            : 'none',
+          transform: 'rotateX(0deg) rotateY(0deg) scale(1)',
+          transformStyle: 'preserve-3d',
         }}
-      />
-      {children}
+      >
+        {/* Clipped glass surface + border + glossy reflection */}
+        <div
+          className={`glass-card-surface overflow-hidden h-full flex flex-col transition-all duration-300 ${
+            isHovered
+              ? 'border-blue-400/35 dark:border-white/20 shadow-[0_24px_60px_-15px_rgba(37,99,235,0.22)] dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)]'
+              : 'hover:border-slate-300 dark:hover:border-white/15'
+          }`}
+        >
+          {/* Glossy cursor-tracking spotlight (desktop only) */}
+          <div
+            ref={spotlightRef}
+            className="hidden md:block absolute inset-0 pointer-events-none z-20 transition-opacity duration-300"
+            style={{ opacity: isHovered ? 1 : 0 }}
+          />
+
+          {/* Subtle dim focus backdrop saat hover agar badge 3D terbaca bersih */}
+          <div
+            className="hidden md:block absolute inset-0 pointer-events-none z-20 bg-slate-900/15 dark:bg-slate-950/35 backdrop-blur-[1.5px] transition-opacity duration-300"
+            style={{ opacity: isHovered ? 1 : 0 }}
+          />
+
+          {children}
+        </div>
+
+        {/* Floating "Click Me!" — desktop hover only, di luar overflow-hidden agar melayang 3D */}
+        <div
+          className="hidden md:flex absolute inset-0 z-30 items-center justify-center pointer-events-none"
+          style={{ transform: 'translateZ(46px)' }}
+        >
+          <motion.div
+            initial={false}
+            animate={{
+              opacity: isHovered ? 1 : 0,
+              scale: isHovered ? 1 : 0.75,
+              y: isHovered ? 0 : 8,
+            }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <motion.span
+              animate={isHovered ? { y: [0, -6, 0] } : { y: 0 }}
+              transition={isHovered ? { duration: 1.4, repeat: Infinity, ease: 'easeInOut' } : {}}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl text-slate-900 dark:text-white text-sm font-bold shadow-[0_14px_35px_rgba(0,0,0,0.3)] ring-1 ring-slate-200/80 dark:ring-white/15"
+              style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+            >
+              <span className="text-base">👆</span> Click Me!
+            </motion.span>
+          </motion.div>
+        </div>
+      </div>
     </div>
   );
 };
 
-const ProjectCard = ({ project, index }) => {
-  const [isHovered, setIsHovered] = useState(false);
+/* ── Project Card ── */
+const ProjectCard = ({ project, index, onOpen, t }) => {
   const cardRef = useRef(null);
-  const isCardInView = useInView(cardRef, { once: true, amount: 0.2 });
+  const isCardInView = useInView(cardRef, { once: true, amount: 0.1 });
+  const dims = getProjectImageDims(project);
 
   return (
     <motion.div
       ref={cardRef}
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 28 }}
       animate={isCardInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
-      className="w-full"
+      transition={{ duration: 0.5, delay: index * 0.06 }}
+      className="w-full h-full"
     >
-      <TiltCard
-        isHovered={isHovered}
-        setIsHovered={setIsHovered}
-        className="glass-card overflow-hidden h-full hover:border-slate-300 dark:hover:border-white/15"
-      >
-        <div className="flex flex-col h-full">
-          {/* Project Image & Gradient Overlay */}
-          <div className="relative h-52 overflow-hidden rounded-t-2xl">
-            {project.isVideoEdit ? (
-              <div className="w-full h-full bg-black relative">
-                <iframe
-                  src={project.videoUrl}
-                  className="w-full h-full border-none"
-                  title={project.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+      <TiltCard onClick={() => onOpen(project)}>
+        {/* Project Image & Gradient Overlay */}
+        <div className="relative h-56 overflow-hidden rounded-t-[20px]">
+          {project.isVideoEdit ? (
+            <div className="w-full h-full bg-slate-950 relative">
+              <SkeletonImg
+                src={getYouTubeThumb(project.videoUrl)}
+                alt={project.title}
+                width={IMAGE_DIMS.youtubeThumb.width}
+                height={IMAGE_DIMS.youtubeThumb.height}
+                className="object-cover w-full h-full transition-transform duration-500 ease-out group-hover:scale-105"
+                wrapClassName="w-full h-full"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[#0d1222]/85 pointer-events-none" />
+              <div className="absolute top-4 left-4 z-20">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/85 backdrop-blur-md text-white border border-white/20 shadow">
+                  <Film size={12} />
+                  {t.projects.videoShowcase}
+                </span>
               </div>
-            ) : (
-              <>
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white dark:to-[#0d1222] z-10"
-                  animate={{ opacity: isHovered ? 0.3 : 0.5 }}
-                />
-                <motion.img
-                  src={project.image}
-                  alt={project.title}
-                  className="object-cover w-full h-full"
-                  animate={{ scale: isHovered ? 1.06 : 1 }}
-                  transition={{ duration: 0.5 }}
-                />
-                {/* Status Badges */}
-                {project.isHighlighted && (
-                  <div className="absolute top-4 left-4 z-20">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 text-white shadow-lg shadow-purple-500/30 border border-white/20">
-                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                      Latest Project
-                    </span>
-                  </div>
-                )}
-                {project.isArchived && (
-                  <div className="absolute top-4 left-4 z-20">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800/85 backdrop-blur-md text-slate-300 border border-slate-700 shadow">
-                      Archived
-                    </span>
-                  </div>
-                )}
-                {/* Quick Action Links Overlay */}
-                <motion.div
-                  className="absolute top-4 right-4 z-20 flex gap-2"
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: isHovered ? 1 : 0, scale: isHovered ? 1 : 0.9 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center w-9 h-9 text-slate-700 dark:text-slate-200 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-full border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-all shadow-md"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <Github size={16} />
-                    </a>
-                  )}
-                  {project.link && (
-                    <a
-                      href={project.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center w-9 h-9 text-white bg-primary/80 backdrop-blur-md rounded-full border border-slate-200 dark:border-white/10 hover:bg-primary transition-all shadow-md"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <ExternalLink size={15} />
-                    </a>
-                  )}
-                </motion.div>
-              </>
-            )}
+            </div>
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-900/20 dark:to-[#0d1222]/85 z-10 pointer-events-none" />
+              <SkeletonImg
+                src={project.image}
+                alt={project.title}
+                width={dims.width}
+                height={dims.height}
+                className="object-cover w-full h-full transition-transform duration-500 ease-out group-hover:scale-105"
+                wrapClassName="w-full h-full"
+                loading="lazy"
+              />
+              {/* Status Badges */}
+              {project.isHighlighted && (
+                <div className="absolute top-4 left-4 z-20">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-500 text-white shadow-lg shadow-purple-500/30 border border-white/20">
+                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                    {t.projects.latestBadge}
+                  </span>
+                </div>
+              )}
+              {project.isPrototype && (
+                <div className="absolute top-4 left-4 z-20">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-900/80 backdrop-blur-md text-emerald-200 border border-emerald-400/30 shadow">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    {t.projects.prototypeBadge}
+                  </span>
+                </div>
+              )}
+              {project.isArchived && (
+                <div className="absolute top-4 left-4 z-20">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800/85 backdrop-blur-md text-slate-300 border border-slate-700 shadow">
+                    {t.projects.archivedBadge}
+                  </span>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Project Content — Fibonacci 21px padding & 8/13px gaps */}
+        <div className="p-[21px] flex-1 flex flex-col justify-between relative z-10">
+          <div>
+            <div className="flex items-center gap-[13px] mb-[13px]">
+              <div className="w-[34px] h-[34px] rounded-[10px] bg-primary/10 border border-primary/20 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
+                <project.icon size={17} />
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug" style={{ fontFamily: 'Archivo, sans-serif' }}>
+                {project.title}
+              </h3>
+            </div>
+            <p className="text-slate-600 dark:text-slate-400 text-sm leading-[1.618] mb-[21px] line-clamp-3" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
+              {project.description}
+            </p>
           </div>
 
-          {/* Project Content */}
-          <div className="p-6 flex-1 flex flex-col justify-between" style={{ transform: 'translateZ(20px)' }}>
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2 rounded-lg bg-primary/10 border border-primary/20 text-primary-600 dark:text-primary-400">
-                  <project.icon size={18} />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight" style={{ fontFamily: 'Archivo, sans-serif' }}>
-                  {project.title}
-                </h3>
-              </div>
-              <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-5" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
-                {project.description}
-              </p>
-            </div>
-
-            <div>
-              {/* Tech Tags */}
-              <div className="flex flex-wrap gap-1.5 mb-5">
-                {project.technologies.map((tech, index) => (
-                  <span
-                    key={index}
-                    className="text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/5 text-slate-600 dark:text-slate-300 font-medium"
-                    style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-
-              {/* Primary action link */}
-              {project.link && (
-                <a
-                  href={project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-primary-400 hover:text-primary-300 transition-colors cursor-pointer group"
+          <div className="flex items-center justify-between gap-[8px]">
+            {/* Tech Tags */}
+            <div className="flex flex-wrap gap-[5px] sm:gap-[8px]">
+              {project.technologies.slice(0, 3).map((tech, idx) => (
+                <span
+                  key={idx}
+                  className="text-xs px-[10px] py-[4px] rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 font-medium"
+                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                 >
-                  Visit live project
-                  <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                </a>
+                  {tech}
+                </span>
+              ))}
+              {project.technologies.length > 3 && (
+                <span
+                  className="text-xs px-[10px] py-[4px] rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 font-medium"
+                  style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                >
+                  +{project.technologies.length - 3}
+                </span>
               )}
             </div>
+
+            {/* Subtle touch affordance on mobile (Thumb Theory feedback) */}
+            <span className="md:hidden inline-flex items-center gap-1 text-xs font-semibold text-primary-500 dark:text-primary-400 shrink-0">
+              {t.projects.detailMobile} <ArrowRight size={13} />
+            </span>
           </div>
         </div>
       </TiltCard>
@@ -215,31 +263,57 @@ const ProjectCard = ({ project, index }) => {
 };
 
 const Projects = () => {
-  const sectionRef = useRef(null);
-  const headingRef = useRef(null);
-  const isHeadingInView = useInView(headingRef, { once: true, amount: 0.3 });
-  
+  const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [activeProject, setActiveProject] = useState(null);
 
   const categories = ['All', 'Web', 'Minecraft', 'Bot', 'Video'];
+  const pt = t.projects.items;
 
   const projects = [
     {
       id: 0,
-      title: "AI-Haikaru (WhatsApp Assistant)",
-      description: "Asisten AI bot WhatsApp cerdas mandiri & otonom dengan visi multi-foto, live web-browser crawler, olah dokumen perkantoran, dan vibe coding interaktif.",
+      title: pt[0].title,
+      description: pt[0].description,
       image: projectPictAIHaikaru,
       technologies: ["Node.js", "Baileys", "Gemini 2.5", "Puppeteer", "Tailwind CSS"],
       github: "https://github.com/AnakTentara/AI-Haikaru",
       link: "https://ai.haikaldev.my.id",
       icon: Bot,
-      category: "Bot",
+      category: "Bot"
+    },
+    {
+      id: 6,
+      title: pt[6].title,
+      description: pt[6].description,
+      image: projectPictSchoolEcosystem,
+      technologies: ["React", "Node.js", "Prisma", "SQLite", "Cloudflare", "PM2", "Flutter"],
+      link: "https://www.pikr-manseku.my.id/",
+      linkLabel: pt[6].linkLabel,
+      demoLink: "https://demo-mode.pikr-manseku.my.id/",
+      demoLabel: pt[6].demoLabel,
+      demoTag: pt[6].demoTag,
+      icon: Server,
+      category: "Web",
       isHighlighted: true
     },
     {
+      id: 7,
+      title: pt[7].title,
+      description: pt[7].description,
+      image: projectPictOkiruDrink,
+      technologies: ["React", "Vite", "Express", "SQLite", "Framer Motion", "Zustand", "PM2"],
+      github: "https://github.com/AnakTentara/OkiruDrink",
+      link: "https://okirudrink.haikaldev.my.id",
+      linkLabel: pt[7].linkLabel,
+      icon: ShoppingBag,
+      category: "Web",
+      isPrototype: true
+    },
+    {
       id: 1,
-      title: "Portfolio Website 2.0",
-      description: "My personal portfolio website built with React and Tailwind CSS, featuring smooth animations and responsive design.",
+      title: pt[1].title,
+      description: pt[1].description,
       image: projectPictPortov2,
       technologies: ["React", "Tailwind CSS", "Framer Motion"],
       github: "https://github.com/AnakTentara/Portofolio-2.0",
@@ -249,8 +323,8 @@ const Projects = () => {
     },
     {
       id: 2,
-      title: "NaturalSMP Minecraft Server (Archived)",
-      description: "A custom Minecraft server network with unique gameplay features, custom plugins, and a dedicated community. (Currently archived).",
+      title: pt[2].title,
+      description: pt[2].description,
       image: projectPictNaturalSMP,
       technologies: ["Java", "PaperMC", "Docker", "SQLite"],
       link: "https://web.naturalsmp.xyz",
@@ -260,8 +334,8 @@ const Projects = () => {
     },
     {
       id: 5,
-      title: "My First Big Project (Video Edit)",
-      description: "Learned about how to shoot with many actors, balancing complex shots and managing multiple on-screen performances.",
+      title: pt[5].title,
+      description: pt[5].description,
       videoUrl: "https://www.youtube.com/embed/7ZLEr6J2Spc",
       technologies: ["Adobe Premiere Pro", "Sound Design", "Directing"],
       link: "https://www.youtube.com/watch?v=7ZLEr6J2Spc",
@@ -271,8 +345,8 @@ const Projects = () => {
     },
     {
       id: 3,
-      title: "First Portfolio Website",
-      description: "My first portfolio website, designed and built from scratch to showcase my early development skills.",
+      title: pt[3].title,
+      description: pt[3].description,
       image: projectPictPortov1,
       technologies: ["HTML", "CSS", "JavaScript"],
       github: "https://github.com/AnakTentara/Portofolio",
@@ -282,8 +356,8 @@ const Projects = () => {
     },
     {
       id: 4,
-      title: "NaniKore Group Website",
-      description: "A collaborative group website that features various projects and resources for the community.",
+      title: pt[4].title,
+      description: pt[4].description,
       image: projectPictNaniKore,
       technologies: ["React", "TailwindCSS", "Node.js"],
       github: "https://github.com/AnakTentara/NaniKore-Group",
@@ -298,7 +372,7 @@ const Projects = () => {
     : projects.filter(p => p.category === selectedCategory);
 
   return (
-    <section ref={sectionRef} id="projects" className="py-24 bg-transparent relative overflow-hidden">
+    <section id="projects" className="py-[55px] md:py-[89px] bg-transparent relative overflow-x-clip">
       {/* Neon glowing backdrop orbs */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="orb orb-blue w-[400px] h-[400px] -top-20 left-1/4 opacity-15" />
@@ -306,109 +380,65 @@ const Projects = () => {
       </div>
 
       <div className="container-portfolio relative z-10">
-        {/* Section Header */}
-        <div ref={headingRef} className="text-center mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={isHeadingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 mb-4"
-          >
-            <div className="status-badge">
-              <div className="w-1.5 h-1.5 rounded-full bg-primary-400 animate-ping" />
-              My Creations
-            </div>
-          </motion.div>
+        {/* Section Header — Unified ecosystem heading & shimmer rule */}
+        <SectionHeader
+          title={t.projects.title}
+          highlight={t.projects.highlight}
+          subtitle={t.projects.subtitle}
+        />
 
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={isHeadingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-4 tracking-tight"
-            style={{ fontFamily: 'Archivo, sans-serif' }}
-          >
-            Featured <span className="grad-text">Projects</span>
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={isHeadingInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-slate-600 dark:text-slate-400 text-lg max-w-xl mx-auto leading-relaxed"
-            style={{ fontFamily: 'Space Grotesk, sans-serif' }}
-          >
-            A curated selection of things I've built, reflecting my journey across web, Minecraft development, and automation.
-          </motion.p>
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={isHeadingInView ? { scaleX: 1 } : {}}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            className="mx-auto mt-6 h-[2px] w-20 rounded-full"
-            style={{ background: 'linear-gradient(90deg, #3B82F6, #8B5CF6, #EC4899)' }}
-          />
-        </div>
-
-        {/* Category Selector Tabs */}
-        <div className="flex justify-center gap-2 mb-12">
-          <div className="inline-flex p-1 rounded-full bg-slate-100/80 dark:bg-white/5 border border-slate-200 dark:border-white/5 backdrop-blur-md">
+        {/* Category Selector Tabs — wrapping & thumb-safe on 360px phones */}
+        <div className="flex justify-center mb-[34px]">
+          <div className="flex flex-wrap justify-center p-[5px] gap-[5px] sm:gap-[8px] rounded-[21px] sm:rounded-full bg-slate-100/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 backdrop-blur-md max-w-full">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`relative px-6 py-2 text-sm font-semibold rounded-full transition-all duration-300 ${
-                  selectedCategory === cat 
-                    ? 'text-white bg-primary shadow-lg shadow-primary/20' 
+                className={`relative px-[13px] sm:px-[21px] py-[8px] min-h-[38px] text-[13px] sm:text-sm font-semibold rounded-full transition-all duration-300 active:scale-95 cursor-pointer ${
+                  selectedCategory === cat
+                    ? 'text-white bg-primary shadow-lg shadow-primary/20'
                     : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
                 style={{ fontFamily: 'Space Grotesk, sans-serif' }}
               >
-                {cat}
+                {t.projects.categories[cat] || cat}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Projects Grid */}
-        <motion.div 
-          layout
-          className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, idx) => (
-              <motion.div
-                key={project.id}
-                layout
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3 }}
-              >
-                <ProjectCard project={project} index={idx} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        {/* Projects Grid — Fibonacci 21px / 34px gap */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-[21px] md:gap-[34px] max-w-5xl mx-auto">
+          {filteredProjects.map((project, idx) => (
+            <div key={project.id} className="h-full">
+              <ProjectCard project={project} index={idx} onOpen={setActiveProject} t={t} />
+            </div>
+          ))}
+        </div>
 
-        {/* View More Call to Action */}
+        {/* View More Call to Action — full width on mobile thumb zone */}
         <motion.div
-          className="mt-16 text-center"
+          className="mt-[34px] md:mt-[55px] text-center"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          <Link to="/more-projects" className="cursor-pointer inline-block">
+          <Link to="/more-projects" className="cursor-pointer block sm:inline-block">
             <motion.div
               whileHover={{ scale: 1.03, x: 4 }}
               whileTap={{ scale: 0.97 }}
-              className="inline-flex items-center gap-2 btn-primary"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 btn-primary"
             >
-              Explore More Projects
+              {t.projects.exploreMore}
               <ArrowRight size={16} />
             </motion.div>
           </Link>
         </motion.div>
       </div>
+
+      {/* Unified Project Popup (scoped Lenis + AnimatePresence inside portal) */}
+      <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
     </section>
   );
 };
